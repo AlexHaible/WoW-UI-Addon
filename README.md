@@ -96,6 +96,14 @@ screen stays free on either side).
   status; "Show threat on target" (or `/rui threat off`) turns it off. Where
   the game makes it secret (bosses, in instances) the client formats the
   number and it shows in white, only while you are in combat.
+  A rare or elite target gets a dragon wrapped around its portrait (on the
+  hero screen and the wall plate) instead of its Elite or Rare tag: gold
+  and winged for elite, silver for rare, silver and winged for rare elite,
+  the gold one for a boss (which keeps its tag). Its claws grip the top of
+  the portrait and the end of the health bar, so it fits every theme and
+  plate size, and it turns with a mirrored plate. "Dragon on rare and
+  elite targets" (or `/rui dragon off`) brings the tag back; the target bar
+  always has the tag.
   Left-click targets, right-click opens the unit menu.
   The target's cast bar reads the game's cast info as it is: for any unit
   but you and your pet that info is secret, so it goes straight into the bar
@@ -279,7 +287,8 @@ the chat input box). The main page holds the theme, UI size, UI scale
   threshold, the portrait (stop its animation, position and zoom), the four
   stat icons of this class and the reputation bar.
 - **Target**: where the target shows (hero screen or wall plate), target
-  aura size, target buffs first, your threat on the target, the wall plate
+  aura size, target buffs first, your threat on the target, the rare and
+  elite dragon, the wall plate
   (size, mirrored, back on the wall) and the movable target and target of
   target bars with their size.
 - **Action bars**: hiding the grid texture, letting Edit Mode place bars
@@ -406,6 +415,7 @@ of your faction. Saved themes from earlier versions keep working.
 /rui auras reset                 target buffs and debuffs back on the wall after moving them in Edit Mode
 /rui buffsfirst on|off           target buffs on the bottom rows, debuffs after them
 /rui threat on|off               your threat % on the target, over its portrait and on the target bar
+/rui dragon on|off               a dragon around rare and elite targets' portraits, or their tag
 /rui module <console|hero|actionbars|minimap|chat|inventory|blizzard|target|topbar|config> on|off   (then /reload)
 /rui status
 /rui reset

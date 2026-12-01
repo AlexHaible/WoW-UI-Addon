@@ -94,6 +94,7 @@ local DEFAULTS = {
 		targetAuraSize = false, -- the target's buff and debuff icons at this size, 100-200 % (false: as Edit Mode has them)
 		targetBuffsFirst = false, -- the target's buffs in the bottom rows, on its portrait, and its debuffs after them
 		targetThreat = true, -- your threat on the target (as in its tooltip) over its portrait and on the target bar
+		targetDragon = true, -- a gold or silver dragon around a rare or elite target's portrait instead of its tag
 		themeTooltips = true, -- the game's tooltips in the theme's frame, like the damage meter (Tooltip.lua)
 		hideCog = false, -- no options cogwheel in the chat area (the menu still opens with /rui config or Options > AddOns)
 	},
@@ -1167,6 +1168,10 @@ SlashCmdList.REFORGEDUI = function(msg)
 		ns.modules.target:SetThreatShown(arg == "on")
 		ns.modules.config:Refresh()
 		ns:Print(arg == "on" and "your threat shows on your target." or "no threat on your target.")
+	elseif cmd == "dragon" and (arg == "on" or arg == "off") and ns.modules.target.enabled then
+		ns.modules.target:SetDragonShown(arg == "on")
+		ns.modules.config:Refresh()
+		ns:Print(arg == "on" and "a dragon around rare and elite targets' portraits." or "rare and elite targets get their tag.")
 	elseif cmd == "tot" and (arg == "on" or arg == "off") and ns.modules.target.enabled then
 		ns.modules.target:SetToTShown(arg == "on")
 		ns.modules.config:Refresh()

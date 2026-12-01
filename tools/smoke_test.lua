@@ -3455,7 +3455,17 @@ do
 	fire("PLAYER_TARGET_CHANGED")
 	assert(hero.viewUnit == "target", "swap: the hero screen shows the target")
 	assert(hero.xp.name._text == "Hogger" and hero.xp.level._text == "Level 11 |cffffd100Elite|r Beast", "swap: target name and level")
-	assert(target.swap.tag:IsShown() and target.swap.tag.text._text == "Elite", "swap: the elite tag over the portrait")
+	assert(target.swap.dragon:IsShown() and target.swap.dragon._tex:find("dragon_elite$")
+		and not target.swap.tag:IsShown(), "swap: the gold dragon around the portrait, no tag")
+	do
+		local d, p = target.swap.dragon, target.layout.portrait
+		assert(d._w > p.w * 1.9 and d._h > p.h * 1.9, "swap: the dragon is placed around the portrait")
+	end
+	SlashCmdList.REFORGEDUI("dragon off")
+	assert(ReforgedUIDB.consoleOpts.targetDragon == false and not target.swap.dragon:IsShown()
+		and target.swap.tag:IsShown() and target.swap.tag.text._text == "Elite", "/rui dragon off: the elite tag over the portrait")
+	SlashCmdList.REFORGEDUI("dragon on")
+	assert(target.swap.dragon:IsShown() and not target.swap.tag:IsShown(), "/rui dragon on")
 	assert(not hero.xp.bar:IsShown() and not hero.stats[1]:IsShown() and not hero.stats[4]:IsShown(),
 		"swap: no experience fill and no stat icons")
 	assert(target.swap.frame:IsShown() and target.swap.health._value == 412 and target.swap.health.text._text == "412 / 666",
@@ -3710,22 +3720,37 @@ do
 	assert(target.plate.frame:IsShown() and not target.swap.frame:IsShown(), "plate mode shows the plate")
 	local pl = target.plate
 	assert(pl.name._text == "Hogger" and pl.info._text == "Level 11 |cffffd100Elite|r Beast", "plate: name and level line")
-	assert(pl.tag:IsShown() and pl.tag.text._text == "Elite", "plate: the elite tag over the portrait")
-	-- A rare one gets a silver tag, a rare elite a silver one with a gold edge,
-	-- and a normal one none.
+	assert(pl.dragon:IsShown() and pl.dragon._tex:find("dragon_elite$") and not pl.tag:IsShown(),
+		"plate: the gold dragon around the portrait")
+	-- A rare one gets the silver dragon, a rare elite the winged silver one,
+	-- a boss the gold one and its tag, and a normal one neither.
 	do
 		local oldClass = UnitClassification
 		local class = "rare"
 		UnitClassification = function() return class end
 		fire("UNIT_CLASSIFICATION_CHANGED", "target")
-		assert(pl.tag:IsShown() and pl.tag.text._text == "Rare" and pl.info._text:find("Rare|r", 1, true),
-			"plate: a rare target is marked")
+		assert(pl.dragon._tex:find("dragon_rare$") and not pl.tag:IsShown() and pl.info._text:find("Rare|r", 1, true),
+			"plate: a rare target gets the silver dragon")
 		class = "rareelite"
 		fire("UNIT_CLASSIFICATION_CHANGED", "target")
-		assert(pl.tag.text._text == "Rare Elite" and pl.tag:GetWidth() > 0, "plate: a rare elite is marked")
+		assert(pl.dragon._tex:find("dragon_rareelite$"), "plate: a rare elite gets the winged silver dragon")
+		class = "worldboss"
+		fire("UNIT_CLASSIFICATION_CHANGED", "target")
+		assert(pl.dragon._tex:find("dragon_elite$") and pl.tag:IsShown() and pl.tag.text._text == "Boss",
+			"plate: a boss gets the gold dragon and keeps its tag")
 		class = "normal"
 		fire("UNIT_CLASSIFICATION_CHANGED", "target")
-		assert(not pl.tag:IsShown() and pl.info._text == "Level 11 Beast", "plate: a normal target has no tag")
+		assert(not pl.dragon:IsShown() and not pl.tag:IsShown() and pl.info._text == "Level 11 Beast",
+			"plate: a normal target has neither")
+		-- With the option off, the tags as before.
+		ReforgedUIDB.consoleOpts.targetDragon = false
+		class = "rare"
+		fire("UNIT_CLASSIFICATION_CHANGED", "target")
+		assert(not pl.dragon:IsShown() and pl.tag:IsShown() and pl.tag.text._text == "Rare", "plate: a rare tag without the dragon")
+		class = "rareelite"
+		fire("UNIT_CLASSIFICATION_CHANGED", "target")
+		assert(pl.tag.text._text == "Rare Elite" and pl.tag:GetWidth() > 0, "plate: a rare elite tag without the dragon")
+		ReforgedUIDB.consoleOpts.targetDragon = true
 		UnitClassification = oldClass
 		fire("UNIT_CLASSIFICATION_CHANGED", "target")
 	end

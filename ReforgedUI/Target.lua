@@ -47,13 +47,17 @@ local TAPPED = { 0.6, 0.6, 0.6 }
 -- a short mark after the level on the target bars ("+" as on Blizzard's own
 -- frames), and a small tag over the portrait (on the bars' top edge) in the
 -- colours of Blizzard's dragons: gold for elite, silver for rare, a gold
--- edge on a silver rare elite, red for a boss.
+-- edge on a silver rare elite, red for a boss. Where the target has a
+-- portrait (the hero screen, the wall plate) a dragon wraps around it instead
+-- of the tag (consoleOpts.targetDragon): gold and winged for elite, silver
+-- for rare, silver and winged for rare elite; a boss gets the gold one and
+-- keeps its tag.
 local GOLD, SILVER = { 1, 0.82, 0 }, { 0.8, 0.88, 1 }
 local CLASSIFICATION = {
-	elite = { text = ELITE or "Elite", short = "+", color = GOLD },
-	rareelite = { text = "Rare Elite", short = "R+", color = SILVER, edge = GOLD },
-	rare = { text = "Rare", short = "R", color = SILVER },
-	worldboss = { text = BOSS or "Boss", short = "", color = { 1, 0.35, 0.2 } },
+	elite = { text = ELITE or "Elite", short = "+", color = GOLD, dragon = "elite" },
+	rareelite = { text = "Rare Elite", short = "R+", color = SILVER, edge = GOLD, dragon = "rareelite" },
+	rare = { text = "Rare", short = "R", color = SILVER, dragon = "rare" },
+	worldboss = { text = BOSS or "Boss", short = "", color = { 1, 0.35, 0.2 }, dragon = "elite", keepTag = true },
 }
 
 local isSecret = ns.IsSecret
@@ -160,6 +164,39 @@ local function setTag(t, style)
 	end
 	t:SetSize(w + 8, t.size + 5)
 	t:Show()
+end
+
+-- The dragon around a portrait: a texture on `frame` (placed with the
+-- portrait, Layout.DragonRect), drawn over the portrait and its frame art
+-- and under the bars and text.
+local function makeDragon(frame)
+	local t = frame:CreateTexture(nil, "OVERLAY")
+	t:Hide()
+	return t
+end
+
+-- Shows the dragon for `style` (nil: none) and says whether it did; with the
+-- option off there is none and the tag says it.
+local function setDragon(t, style)
+	local kind = style and style.dragon
+	if not (t and kind and ns.db.consoleOpts.targetDragon) then
+		if t then
+			t:Hide()
+		end
+		return false
+	end
+	if t.kind ~= kind then
+		t:SetTexture(ns:ArtPath("other\\dragon_" .. kind))
+		t.kind = kind
+	end
+	t:Show()
+	return true
+end
+
+-- The tag and the dragon for `style` together.
+local function setMarks(v, style)
+	local dragon = setDragon(v.dragon, style)
+	setTag(v.tag, (not dragon or style.keepTag) and style or nil)
 end
 
 -- Your threat on the target, as the tooltip has it: the share of what it
@@ -620,6 +657,13 @@ function Target:CreateSwap()
 	v.healthText, v.powerText = v.health.text, v.power.text
 	v.combo = makeCombo(f)
 	v.cast = makeCast(f, 11, 9)
+	-- Around the hero's portrait (placed in OnLayout): over the wall art and
+	-- the portrait (BACKGROUND), under the hero's own bars (LOW, level 2 up).
+	local dragon = CreateFrame("Frame", nil, f)
+	dragon:SetFrameStrata("LOW")
+	dragon:SetFrameLevel(1)
+	dragon:SetAllPoints(f)
+	v.dragon = makeDragon(dragon)
 	-- Over the hero's portrait (placed in OnLayout).
 	v.tag = makeTag(f, 20, 9)
 	-- Your threat at the top of the portrait.
@@ -654,6 +698,8 @@ function Target:CreatePlate()
 	art:SetFrameLevel(12)
 	art:SetAllPoints(f)
 	v.art = art:CreateTexture(nil, "ARTWORK")
+	-- Around the portrait, over the plate's art and under its bars and text.
+	v.dragon = makeDragon(art)
 	-- Over the plate: the hero screen's bars in the arch's foot, its level
 	-- plate in the info window, combo points and cast bar under it.
 	local top = CreateFrame("Frame", nil, f)
@@ -960,7 +1006,7 @@ function Target:PlateStandIn()
 	end
 	v.health:SetStatusBarColor(0, 1, 0)
 	v.power:SetStatusBarColor(0.2, 0.4, 1)
-	setTag(v.tag, nil)
+	setMarks(v, nil)
 	stopCast(v.cast)
 	for _, pip in ipairs(v.combo) do
 		pip.socket:Hide()
@@ -1517,7 +1563,12 @@ function Target:UpdateName()
 	ns:FitText(name, ns:FullName("target"))
 	name:SetTextColor(nameColor("target"))
 	ns:FitText(info, infoText("target"))
-	setTag(v.tag, classification("target"))
+	setMarks(v, classification("target"))
+end
+
+function Target:SetDragonShown(on)
+	ns.db.consoleOpts.targetDragon = on and true or false
+	self:UpdateName()
 end
 
 -- Your threat on the target, on whichever of its displays are shown.
@@ -2099,6 +2150,12 @@ function Target:PlacePlateParts()
 	else
 		pl.art:SetTexCoord(0, 1, 0, 1)
 	end
+	at(pl.dragon, ns.Layout.DragonRect(P.portrait, ns.Layout.DRAGON.plate))
+	if mirror then
+		pl.dragon:SetTexCoord(1, 0, 0, 1)
+	else
+		pl.dragon:SetTexCoord(0, 1, 0, 1)
+	end
 	at(pl.portraitBg, P.portraitBg)
 	at(pl.model, P.portrait)
 	at(pl.flatPortrait, P.portrait)
@@ -2143,6 +2200,7 @@ function Target:OnLayout(L)
 	self:RefreshPlateModel()
 
 	-- Its parts follow the button, which PlaceButtons places (out of combat).
+	place(sw.dragon, ns.Layout.DragonRect(L.portrait))
 	local heroModel = ns.modules.hero.model
 	if heroModel then
 		sw.tag:ClearAllPoints()

@@ -405,11 +405,21 @@ end
 -- bottom-left corner, so its claws grip the window's top edge, its body runs
 -- down the window's right side and its hind claw holds the end of the
 -- health bar under it, whatever the window's size.
-Layout.DRAGON = { left = -0.30, bottom = -0.30, size = 1.96 }
+-- On the wall plate, whose top beam sits low over its window, it is drawn
+-- smaller about the window's top-right corner and lowered (`plate`, in
+-- window sizes), so it lies on the beam and the post rather than above them.
+Layout.DRAGON = { left = -0.30, bottom = -0.30, size = 1.96, plate = { down = 0.16, right = 0.03, scale = 0.85 } }
 
-function Layout.DragonRect(window)
+function Layout.DragonRect(window, fit)
 	local D = Layout.DRAGON
-	return rect(window.x + D.left * window.w, window.y + D.bottom * window.h, D.size * window.w, D.size * window.h)
+	local k, down, dx = 1, 0, 0
+	if fit then
+		k, down, dx = fit.scale, fit.down, fit.right
+	end
+	local ax, ay = window.x + window.w, window.y + window.h
+	local x = ax + (window.x + D.left * window.w - ax) * k + dx * window.w
+	local y = ay + (window.y + D.bottom * window.h - ay) * k - down * window.h
+	return rect(x, y, D.size * window.w * k, D.size * window.h * k)
 end
 
 -- The original addon's experience bar: three caps around a bar, the name over it and the

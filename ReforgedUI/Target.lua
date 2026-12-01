@@ -2150,7 +2150,7 @@ function Target:PlacePlateParts()
 	else
 		pl.art:SetTexCoord(0, 1, 0, 1)
 	end
-	at(pl.dragon, ns.Layout.DragonRect(P.portrait))
+	at(pl.dragon, ns.Layout.DragonRect(P.portrait, ns.Layout.DRAGON.plate))
 	if mirror then
 		pl.dragon:SetTexCoord(1, 0, 0, 1)
 	else

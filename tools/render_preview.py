@@ -204,13 +204,17 @@ TARGET = {"name": "Hogger", "colour": (255, 51, 38), "info": "Level 11 Elite Hum
 
 
 DRAGON = (-0.30, -0.30, 1.96)  # mirrors Layout.DRAGON (left, bottom, size)
+DRAGON_PLATE = (0.16, 0.03, 0.85)  # mirrors Layout.DRAGON.plate (down, right, scale)
 
 
-def dragon(c, window, kind="elite"):
-    """The rare/elite dragon around a portrait window (Target.lua; the fake target is elite)."""
+def dragon(c, window, kind="elite", fit=None):
+    """The rare/elite dragon around a portrait window (Layout.DragonRect; the fake target is elite)."""
     left, bottom, size = DRAGON
-    c.paste(art("other\\dragon_" + kind), window["x"] + left * window["w"], window["y"] + bottom * window["h"],
-            size * window["w"], size * window["h"])
+    down, right, k = fit or (0, 0, 1)
+    ax, ay = window["x"] + window["w"], window["y"] + window["h"]
+    x = ax + (window["x"] + left * window["w"] - ax) * k + right * window["w"]
+    y = ay + (window["y"] + bottom * window["h"] - ay) * k - down * window["h"]
+    c.paste(art("other\\dragon_" + kind), x, y, size * window["w"] * k, size * window["h"] * k)
 
 
 def bar(c, r, frac, colour, label=None, size=10):
@@ -272,7 +276,7 @@ def plate(c, P, T):
     c.paste(face((150, 110, 70), (110, 40, 30)), r["x"], r["y"], r["w"], r["h"])
     f = P["frame"]
     c.paste(art(P["file"]), f["x"], f["y"], f["w"], f["h"])
-    dragon(c, P["portrait"])
+    dragon(c, P["portrait"], fit=DRAGON_PLATE)
     h, hm = T["health"]
     pw, pm = T["power"]
     for key, (cur, mx), colour in (("health", T["health"], (0, 255, 0)), ("power", T["power"], T["powerColour"])):

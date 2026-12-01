@@ -399,6 +399,19 @@ function Layout.TargetPlateArt(art)
 	return from .. "\\" .. A.genFile, A.gen[Layout.BASE[from] or from]
 end
 
+-- The rare/elite dragon (Target.lua) wrapped around a portrait window: its
+-- texture (art/other/dragon_*.tga, tools/make_dragons.py) is square and
+-- spans `size` windows from `left`/`bottom` windows off the window's
+-- bottom-left corner, so its claws grip the window's top edge, its body runs
+-- down the window's right side and its hind claw holds the end of the
+-- health bar under it, whatever the window's size.
+Layout.DRAGON = { left = -0.30, bottom = -0.30, size = 1.96 }
+
+function Layout.DragonRect(window)
+	local D = Layout.DRAGON
+	return rect(window.x + D.left * window.w, window.y + D.bottom * window.h, D.size * window.w, D.size * window.h)
+end
+
 -- The original addon's experience bar: three caps around a bar, the name over it and the
 -- level line on it. `s` sets its size (the hero's uses the console's scale;
 -- the target plate's a smaller one).

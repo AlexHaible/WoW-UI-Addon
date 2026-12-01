@@ -203,6 +203,16 @@ TARGET = {"name": "Hogger", "colour": (255, 51, 38), "info": "Level 11 Elite Hum
           "health": (412, 666), "power": (30, 100), "powerColour": (255, 0, 0), "cast": ("Rabid Bite", 0.6), "combo": 3}
 
 
+DRAGON = (-0.30, -0.30, 1.96)  # mirrors Layout.DRAGON (left, bottom, size)
+
+
+def dragon(c, window, kind="elite"):
+    """The rare/elite dragon around a portrait window (Target.lua; the fake target is elite)."""
+    left, bottom, size = DRAGON
+    c.paste(art("other\\dragon_" + kind), window["x"] + left * window["w"], window["y"] + bottom * window["h"],
+            size * window["w"], size * window["h"])
+
+
 def bar(c, r, frac, colour, label=None, size=10):
     c.rect(r["x"], r["y"], r["w"], r["h"], fill=(0, 0, 0, 160))
     c.rect(r["x"], r["y"], r["w"] * frac, r["h"], fill=colour + (255,))
@@ -262,6 +272,7 @@ def plate(c, P, T):
     c.paste(face((150, 110, 70), (110, 40, 30)), r["x"], r["y"], r["w"], r["h"])
     f = P["frame"]
     c.paste(art(P["file"]), f["x"], f["y"], f["w"], f["h"])
+    dragon(c, P["portrait"])
     h, hm = T["health"]
     pw, pm = T["power"]
     for key, (cur, mx), colour in (("health", T["health"], (0, 255, 0)), ("power", T["power"], T["powerColour"])):
@@ -319,6 +330,8 @@ def render(path, w, theme, s=240, m=10, target=None):
     c.paste(icon(20), nm["x"], nm["y"], nm["w"], nm["h"])
     tr = L["tracking"]
     c.paste(icon(21), tr["cx"] - tr["size"] / 2, tr["cy"] - tr["size"] / 2, tr["size"], tr["size"])
+    if swap:
+        dragon(c, L["portrait"])
     # Health and power.
     for key, colour, label in (("health", (0, 220, 0), "300 / 450"), ("power", (0, 0, 255), "120 / 200")):
         b = L[key]

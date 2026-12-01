@@ -266,6 +266,12 @@ Config.PAGES = {
 			tip = "Your threat on the target (as in its tooltip) over its portrait and on the target bar.",
 			set = function(on) ns.modules.target:SetThreatShown(on) end,
 		},
+		{
+			kind = "check", key = "targetDragon", name = "Dragon on rare and elite targets", enabled = targetOn,
+			tip = "A gold dragon around an elite target's portrait, a silver one around a rare's (winged for a rare elite),"
+				.. " instead of the Elite or Rare tag. The target bar keeps its tag.",
+			set = function(on) ns.modules.target:SetDragonShown(on) end,
+		},
 		{ header = "Wall plate" },
 		{
 			kind = "slider", key = "targetPlateSize", name = "Wall plate size", enabled = targetOn,

@@ -36,7 +36,7 @@ read_globals = {
 	"UnitArmor", "UnitStat", "GetCritChance", "GetRangedCritChance", "GetSpellCritChance", "UnitAttackPower", "UnitRangedAttackPower", "UnitResistance", "GetDodgeChance", "GetParryChance",
 	"C_SkillInfo", "UnitDefenseSkill", "GetShapeshiftForm",
 	"UnitClassification", "UnitDetailedThreatSituation", "GetThreatStatusColor", "UnitCreatureType", "UnitDamage", "UnitExists", "UnitIsPlayer",
-	"UnitIsTapDenied", "UnitRangedDamage", "UnitReaction", "tContains", "C_EditMode", "ToggleGameMenu", "ToggleCharacter", "ToggleQuestLog", "ToggleFriendsFrame", "ToggleWorldMap", "GetUnitName", "GetActionBarToggles", "SetActionBarToggles", "BuffFrame", "DebuffFrame", "MainMenuBarBackpackButton", "CharacterReagentBag0Slot",
+	"UnitIsTapDenied", "UnitRangedDamage", "UnitReaction", "tContains", "C_EditMode", "C_InputInterfaceStyle", "ToggleGameMenu", "ToggleCharacter", "ToggleQuestLog", "ToggleFriendsFrame", "ToggleWorldMap", "GetUnitName", "GetActionBarToggles", "SetActionBarToggles", "BuffFrame", "DebuffFrame", "MainMenuBarBackpackButton", "CharacterReagentBag0Slot",
 	-- The minimap bar (own action buttons, key bindings)
 	"C_ActionBar", "GetCVarBool", "GetBindingText", "LOCK_ACTIONBAR", "IsModifiedClick", "SetBinding", "SaveBindings", "GetCurrentBindingSet",
 	"QuickKeybindFrame", "NOT_BOUND", "PRESS_KEY_TO_BIND", "GetBindingFromClick", "GetConvertedKeyOrButton",

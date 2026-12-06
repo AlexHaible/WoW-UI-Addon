@@ -714,14 +714,25 @@ function ns:ActiveEditLayout()
 	return layout and layout.layoutName or nil, ours
 end
 
+-- Gamepad mode is on (the game's interface style is Gamepad). Edit Mode
+-- then only offers gamepad layouts, so ours can't be switched to.
+function ns:GamepadUI()
+	local api, styles = C_InputInterfaceStyle, Enum and Enum.InputDeviceInterfaceType
+	if not (api and api.GetCurrentStyle and styles and styles.Gamepad) then
+		return false
+	end
+	local ok, style = pcall(api.GetCurrentStyle)
+	return ok and style == styles.Gamepad
+end
+
 -- With another Edit Mode layout active, the target frame (its aura icons)
 -- is where that layout has it, and other frames we place only leave their
 -- default place: say so in chat, once per layout and session (`force`:
--- again).
+-- again). Not in gamepad mode, where the player can't switch to ours.
 local saidLayout
 function ns:SayOtherEditLayout(force)
 	local name, ours = self:ActiveEditLayout()
-	if name == ns.EDIT_LAYOUT or not ours then
+	if name == ns.EDIT_LAYOUT or not ours or self:GamepadUI() then
 		saidLayout = nil
 		return false
 	end

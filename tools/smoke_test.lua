@@ -1169,6 +1169,19 @@ do
 		ns:SayOtherEditLayout()
 		assert(#printed == said, "nothing said on our own layout")
 		savedLayouts.activeLayout = 3
+		-- Gamepad mode: Edit Mode only offers gamepad layouts, so nothing
+		-- to say, even when asked again (switching modes).
+		Enum.InputDeviceInterfaceType = Enum.InputDeviceInterfaceType or { Mkb = 0, Gamepad = 1 }
+		local oldStyle = C_InputInterfaceStyle
+		C_InputInterfaceStyle = { GetCurrentStyle = function() return Enum.InputDeviceInterfaceType.Gamepad end }
+		said = #printed
+		ns:SayOtherEditLayout()
+		ns:SayOtherEditLayout(true)
+		T:CheckAuraSpot()
+		assert(#printed == said, "gamepad mode: no layout warning")
+		C_InputInterfaceStyle = oldStyle
+		ns:SayOtherEditLayout(true)
+		assert(#printed == said + 1 and printed[#printed]:find(mine, 1, true), "keyboard again: warned again")
 		local now
 		for _, line in ipairs(T:DescribeAuras()) do
 			now = now or line:find("^now: first icon at %d+,%d+ %(%d+ off%)")

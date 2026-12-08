@@ -1045,7 +1045,9 @@ function Hero:UpdateStats()
 			elseif form and f.kind == "armor" then
 				icon = form[2] or icon
 			end
-			f.label:SetText(GOLD .. (label or "") .. "|r")
+			-- Shrunk to fit its width; past the smallest size the game
+			-- cuts it with "..." (it never wraps).
+			ns:FitText(f.label, GOLD .. (label or "") .. "|r")
 			f.value:SetText(value or "")
 			f.icon:SetTexture(icon or ns:ArtPath(FIST))
 		end

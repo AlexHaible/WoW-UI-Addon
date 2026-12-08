@@ -1019,18 +1019,25 @@ local function build(W, H, o, X0, chatW)
 	end
 	local iconSize = total * 0.17
 	local extraSpace = s <= 250 and 1 or 0
+	-- A label is as wide as the room it has: up to the right-hand icons for
+	-- the left column, up to the portrait block's edge (where the action
+	-- grid's art starts) for the right one. Hero.lua shrinks a long label
+	-- ("Feral Combat:") to fit that width.
+	local colGap = 0.3607 * s
+	local labelEnd = { xpX + 1 + colGap - 0.01 * s, right(PT) - 0.02 * s }
 	local function statIcon(dx, dy, labelX, valueY, valueH)
 		local r = rect(xpX + 1 + dx, xpY - 0.14 * s + dy, iconSize, iconSize)
 		local iconTop = top(r)
-		r.label = rect(r.x + labelX, iconTop - 0.065 * s, 100, 15)
+		local labelW = labelEnd[dx > 0 and 2 or 1] - (r.x + labelX)
+		r.label = rect(r.x + labelX, iconTop - 0.065 * s, labelW, 15)
 		r.value = rect(r.x + labelX, iconTop + valueY, 100, valueH)
 		return r
 	end
 	local valueY = -0.1667 * s - extraSpace
 	L.statIcons = {
 		statIcon(0, 0, 0.1294 * s, valueY, 30),
-		statIcon(0.3607 * s, 0, 0.1294 * s, valueY, 30),
-		statIcon(0.3607 * s, -0.1412 * s, 0.1294 * s, valueY, 30),
+		statIcon(colGap, 0, 0.1294 * s, valueY, 30),
+		statIcon(colGap, -0.1412 * s, 0.1294 * s, valueY, 30),
 		statIcon(0, -0.14 * s, 0.14 * s, -0.1111111111111 * s, 15), -- armour
 	}
 

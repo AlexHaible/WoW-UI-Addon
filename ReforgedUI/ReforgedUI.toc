@@ -34,6 +34,7 @@ Layout.lua
 Themes.lua
 Core.lua
 EditMode.lua
+ContextMenu.lua
 HealPrediction.lua
 Trim.lua
 Art.lua

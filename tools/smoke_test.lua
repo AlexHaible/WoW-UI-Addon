@@ -2532,6 +2532,53 @@ hero.xp.hover:GetScript("OnMouseUp")(hero.xp.hover, "RightButton")
 assert(ReforgedUIDB.consoleOpts.restedColor[3] == 1, "without menus a right-click steps to the next colour")
 hero:SetRestedColor({ 0, 0, 1, 0.5 })
 ns.ShowMenu = oldMenu
+-- In gamepad mode right-click menus are our own frame, not the game's
+-- (whose gamepad navigation runs protected code under our taint when a menu
+-- we opened closes).
+do
+	local blizzard = 0
+	local oldMenuUtil, oldInput, oldCursor = MenuUtil, InputUtil, GetCursorPosition
+	MenuUtil = { CreateContextMenu = function() blizzard = blizzard + 1 end }
+	GetCursorPosition = function() return 100, 200 end
+	local owner = CreateFrame("Button", nil, UIParent)
+	local picked
+	local items = {
+		{ text = "Empty", checked = true, func = function() picked = "empty" end },
+		{ text = "Data feeds", title = true },
+		{ text = "Clock", checked = false, func = function() picked = "clock" end },
+	}
+	InputUtil = { IsGamepadUIEnabled = function() return false end }
+	assert(ns:ShowMenu(owner, "Slot 1", items) and blizzard == 1, "with the mouse: the game's menu")
+	InputUtil = { IsGamepadUIEnabled = function() return true end }
+	assert(ns:ShowMenu(owner, "Slot 1", items) and blizzard == 1, "gamepad mode: not the game's menu")
+	local entries = ns.CollectMenu(function(_, root)
+		root:CreateTitle("T")
+		local r = root:CreateRadio("A", function() return true end, function() end)
+		r:CreateRadio("A1", function() return false end, function() end)
+		r:SetTooltip(function() end)
+		root:CreateDivider()
+	end)
+	assert(#entries == 3 and entries[1].title and entries[2].depth == 0 and entries[3].depth == 1
+		and entries[2].tooltip, "a generator's items are collected, children indented")
+	local menu = ns:ShowOwnMenu(owner, ns.CollectMenu(function(_, root)
+		root:CreateTitle("Slot 1")
+		for _, item in ipairs(items) do
+			if item.title then root:CreateTitle(item.text)
+			else root:CreateRadio(item.text, function() return item.checked end, function() item.func() end) end
+		end
+	end))
+	assert(menu:IsShown() and #menu.rows == 4 and menu.rows[1].entry.title and menu.rows[4].entry.text == "Clock",
+		"our menu shows the title, the choices and the headings")
+	assert(menu._points[1] and menu._points[1][4] == 100 and menu._points[1][5] == 200, "at the cursor")
+	menu.rows[4]:GetScript("OnClick")(menu.rows[4], "LeftButton")
+	assert(picked == "clock" and not menu:IsShown(), "a choice picks and closes")
+	menu:Show()
+	menu.IsMouseOver = function() return false end
+	menu:GetScript("OnEvent")(menu, "GLOBAL_MOUSE_DOWN", "LeftButton")
+	assert(not menu:IsShown(), "a click elsewhere closes it")
+	menu.IsMouseOver = nil
+	MenuUtil, InputUtil, GetCursorPosition = oldMenuUtil, oldInput, oldCursor
+end
 -- The options have a dropdown per stat icon, offering every choice.
 local config = ns.modules.config
 assert(option("statIcon1"):GetValue() == "ranged" and option("statIcon2"):GetValue() == "offhand",

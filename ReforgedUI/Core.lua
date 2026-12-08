@@ -732,13 +732,10 @@ function ns:PlaceRect(frame, r, point)
 	end
 end
 
--- Right-click menu of choices: items are { text, checked, func }. Uses the
--- modern menu API; returns false where the client has none.
+-- Right-click menu of choices: items are { text, checked, func } (or
+-- { text, title = true }). See ContextMenu.lua; returns true.
 function ns:ShowMenu(owner, title, items)
-	if not (MenuUtil and MenuUtil.CreateContextMenu) then
-		return false
-	end
-	MenuUtil.CreateContextMenu(owner, function(_, root)
+	return self:ContextMenu(owner, function(_, root)
 		root:CreateTitle(title)
 		for _, item in ipairs(items) do
 			if item.title then
@@ -751,7 +748,6 @@ function ns:ShowMenu(owner, title, items)
 			root:SetScrollMode(400)
 		end
 	end)
-	return true
 end
 
 -- Coalesce bursts of events into one call on the next frame or so.

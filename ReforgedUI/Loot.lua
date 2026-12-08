@@ -288,11 +288,7 @@ function Loot:OpenMenu(owner)
 		ns:Print("only the group leader can change the loot method.")
 		return false
 	end
-	if not (MenuUtil and MenuUtil.CreateContextMenu) then
-		ns:Print("this client has no menu to show; use the menu on your portrait.")
-		return false
-	end
-	MenuUtil.CreateContextMenu(owner, function(_, root)
+	ns:ContextMenu(owner, function(_, root)
 		root:CreateTitle(_G.LOOT_METHOD or "Loot Method")
 		for _, m in ipairs(self:Available()) do
 			local item = root:CreateRadio(methodName(m), function()
